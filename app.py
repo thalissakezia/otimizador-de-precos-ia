@@ -5,7 +5,7 @@ import streamlit as st
 
 from modelo import FEATURES, treinar_modelo
 
-MODELO_IA = "llama-3.3-70b-versatile"
+MODELO_IA = "openai/gpt-oss-120b"
 
 st.set_page_config(page_title="Otimizador de Preços com IA")
 
