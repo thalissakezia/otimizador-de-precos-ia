@@ -2,7 +2,7 @@
 
 App online que sugere o preço de venda de produtos com base no custo, no preço da concorrência e na categoria, usando machine learning. Também tem um chat com IA para tirar dúvidas sobre os dados enviados.
 
-App online: https://otimizador-de-precos-ia.streamlit.app
+App online: https://otimizador-de-precos-ia-mjbrbzuepq8vjho3pjrfzc.streamlit.app/
 
 ## Como usar
 
