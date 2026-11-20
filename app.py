@@ -1,118 +1,110 @@
 import os
-import sys
-import streamlit as st
+
 import pandas as pd
-import numpy as np
-from datetime import datetime
+import streamlit as st
 
-from langchain_groq import ChatGroq
-from langchain_experimental.agents import create_pandas_dataframe_agent  # <- ajuste aqui!
+from modelo import FEATURES, treinar_modelo
 
-# Aviso sobre versão do Python
-if not sys.version.startswith("3.11"):
-    st.warning("Recomenda-se Python 3.11 para evitar problemas de compatibilidade.")
+MODELO_IA = "llama-3.3-70b-versatile"
 
-# Aviso sobre versões de pacotes
-if not (np.__version__.startswith("1.") and pd.__version__.startswith("2.")):
-    st.warning(f"Versões detectadas: numpy {np.__version__}, pandas {pd.__version__}. Se encontrar erros, ajuste o ambiente.")
+st.set_page_config(page_title="Otimizador de Preços com IA")
+
 
 @st.cache_resource
 def carregar_modelo():
-    import joblib
-    import streamlit as st
-    import os
+    return treinar_modelo("dados_exemplo.csv")
 
-    modelo_path = "modelo_otimizador_preco.pkl"
-    if not os.path.exists(modelo_path):
-        st.error(f"Arquivo '{modelo_path}' não encontrado na pasta do app.")
-        st.stop()
+
+def chave_groq():
+    chave = os.getenv("GROQ_API_KEY")
+    if chave:
+        return chave
     try:
-        modelo = joblib.load(modelo_path)
-        st.toast("Modelo carregado com sucesso!", icon="✅")
-        return modelo
-    except Exception as e:
-        st.error(f"Erro ao carregar o modelo: {e}")
-        st.stop()
+        return st.secrets.get("GROQ_API_KEY")
+    except Exception:
+        return None
 
-@st.cache_resource
-def inicializar_chat_model():
-    try:
-        groq_key = os.getenv("GROQ_API_KEY") or st.secrets["GROQ_API_KEY"]
-        if not groq_key:
-            st.error("Chave da API GROQ não encontrada. Configure a variável de ambiente 'GROQ_API_KEY' ou adicione em st.secrets.")
-            st.stop()
-        return ChatGroq(model_name="mixtral-8x7b-32768", groq_api_key=groq_key)
-    except Exception as e:
-        st.error(f"Erro ao inicializar o chat: {str(e)}")
-        st.stop()
 
-def processar_dataframe(df):
-    col_mapping = {
-        'preco_custo': ['custo', 'preço_custo', 'cost'],
-        'vendas': ['vendas', 'sales', 'quantidade'],
-        'concorrencia': ['concorr', 'competitor', 'concorrente'],
-        'categoria': ['categoria', 'tipo', 'category', 'type'],
-        'data': ['data', 'date', 'datetime']
+def encontrar_colunas(df):
+    opcoes = {
+        "preco_custo": ["custo", "cost"],
+        "concorrente_preco_medio": ["concorr", "competitor"],
+        "categoria": ["categoria", "category", "tipo", "type"],
     }
     return {
-        target: next((c for c in df.columns if any(opt in c.lower() for opt in options)), None)
-        for target, options in col_mapping.items()
+        alvo: next((c for c in df.columns if any(op in c.lower() for op in lista)), None)
+        for alvo, lista in opcoes.items()
     }
 
+
 def main():
-    st.title("🧠 Otimizador de Preços com IA")
-    st.caption("Análise de preços + Chat Inteligente (via Groq)")
+    st.title("Otimizador de Preços com IA")
+    st.caption("Sugestão de preço com machine learning e chat sobre os dados (Groq)")
 
-    uploaded_file = st.file_uploader("📂 Envie seu arquivo CSV", type=["csv"])
+    with open("dados_exemplo.csv", "rb") as f:
+        st.download_button("Baixar CSV de exemplo", f, file_name="dados_exemplo.csv")
 
-    if uploaded_file is not None:
-        try:
-            df = pd.read_csv(uploaded_file)
-            st.toast("CSV carregado com sucesso!", icon="✅")
-        except Exception as e:
-            st.error(f"Erro ao ler o CSV: {str(e)}")
-            st.stop()
+    arquivo = st.file_uploader("Envie seu arquivo CSV", type=["csv"])
+    if arquivo is None:
+        st.info("Envie um arquivo CSV para começar.")
+        return
 
-        with st.expander("📊 Visualizar dados", expanded=True):
-            st.dataframe(df.head(100))
+    try:
+        df = pd.read_csv(arquivo)
+    except Exception as e:
+        st.error(f"Erro ao ler o CSV: {e}")
+        return
 
-        cols = processar_dataframe(df)
-        missing_cols = [k for k, v in cols.items() if v is None]
+    with st.expander("Visualizar dados", expanded=True):
+        st.dataframe(df.head(100))
 
-        if missing_cols:
-            st.error(f"Colunas não encontradas no CSV: {', '.join(missing_cols)}. Renomeie ou ajuste seu arquivo.")
-            st.stop()
+    colunas = encontrar_colunas(df)
+    faltando = [k for k, v in colunas.items() if v is None]
+    if faltando:
+        st.error(f"Colunas não encontradas no CSV: {', '.join(faltando)}. Renomeie ou ajuste seu arquivo.")
+        return
 
+    dados = df.dropna(subset=list(colunas.values())).copy()
+    X = dados[list(colunas.values())].rename(columns={v: k for k, v in colunas.items()})[FEATURES]
+
+    try:
         modelo = carregar_modelo()
-        if modelo is None:
-            st.stop()
+        dados["preco_sugerido"] = modelo.predict(X).round(2)
+    except Exception as e:
+        st.error(f"Erro ao rodar o modelo: {e}")
+        return
+
+    custo = dados[colunas["preco_custo"]]
+    dados["margem_sugerida_%"] = ((dados["preco_sugerido"] - custo) / dados["preco_sugerido"] * 100).round(1)
+
+    st.subheader("Preços sugeridos")
+    st.dataframe(dados)
+    st.download_button(
+        "Baixar CSV com preços sugeridos",
+        dados.to_csv(index=False).encode("utf-8"),
+        file_name="precos_sugeridos.csv",
+    )
+
+    st.subheader("Chat com IA sobre os dados")
+    chave = chave_groq()
+    if not chave:
+        st.info("Configure GROQ_API_KEY nos secrets para ativar o chat.")
+        return
+
+    pergunta = st.text_input("Pergunte algo sobre seus dados:")
+    if pergunta:
+        from langchain_experimental.agents import create_pandas_dataframe_agent
+        from langchain_groq import ChatGroq
 
         try:
-            df_proc = df.dropna()
+            llm = ChatGroq(model=MODELO_IA, api_key=chave, temperature=0)
+            agente = create_pandas_dataframe_agent(llm, dados, allow_dangerous_code=True)
+            with st.spinner("Consultando a IA..."):
+                resposta = agente.invoke({"input": pergunta})
+            st.info(resposta["output"])
         except Exception as e:
-            st.error(f"Erro no pré-processamento: {str(e)}")
-            st.stop()
+            st.error(f"Erro no chat: {e}")
 
-        try:
-            X = df_proc[[cols['preco_custo'], cols['concorrencia'], cols['categoria']]]
-            pred = modelo.predict(X)
-            st.success("Previsão realizada com sucesso!")
-            st.write("Primeiras previsões:", pred[:10])
-        except Exception as e:
-            st.error(f"Erro ao rodar o modelo: {str(e)}")
-
-        if st.checkbox("Ativar Chat IA"):
-            agent = create_pandas_dataframe_agent(
-                inicializar_chat_model(),
-                df,
-                verbose=True
-            )
-            pergunta = st.text_input("Pergunte algo sobre seus dados:")
-            if pergunta:
-                resposta = agent.run(pergunta)
-                st.info(resposta)
-    else:
-        st.info("📤 Envie um arquivo CSV para começar.")
 
 if __name__ == "__main__":
     main()

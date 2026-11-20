@@ -1,13 +1,9 @@
-import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
 import joblib
 
-df = pd.read_csv("dados_exemplo.csv")
-df['categoria'] = df['categoria'].astype('category').cat.codes
-X = df[['preco_custo', 'concorrente_preco_medio', 'categoria']]
-y = df['preco_atual']
+from modelo import treinar_modelo
 
-modelo = RandomForestRegressor()
-modelo.fit(X, y)
+# O app treina o modelo sozinho ao iniciar. Este script serve para gerar o .pkl
+# localmente, caso queira usar o modelo fora do app.
+modelo = treinar_modelo("dados_exemplo.csv")
 joblib.dump(modelo, "modelo_otimizador_preco.pkl")
 print("Modelo salvo como modelo_otimizador_preco.pkl")

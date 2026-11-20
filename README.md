@@ -1,57 +1,55 @@
-# otimizador-de-precos-ia
-# 🧠 Otimizador de Preços com IA para Pequenos Negócios
+# Otimizador de Preços com IA para Pequenos Negócios
 
-Este é um app online que usa **Inteligência Artificial** para sugerir o **preço ideal de venda** de produtos, com base em dados reais como custo, concorrência e volume de vendas.
+App online que sugere o preço de venda de produtos com base no custo, no preço da concorrência e na categoria, usando machine learning. Também tem um chat com IA para tirar dúvidas sobre os dados enviados.
 
-📈 Ideal para pequenos negócios que querem aumentar lucros com decisões mais inteligentes!
+App online: https://otimizador-de-precos-ia.streamlit.app
 
----
+## Como usar
 
-## 🚀 Acesse o App
+1. Prepare um arquivo CSV com as colunas:
 
-👉 [Clique aqui para testar o Otimizador de Preços](https://otimizador-de-precos-ia.streamlit.app)
+   `produto, categoria, preco_custo, vendas_30d, concorrente_preco_medio, data`
 
----
+   O app tem um botão para baixar um CSV de exemplo nesse formato.
+2. Faça upload do arquivo no app.
+3. Veja o preço sugerido e a margem de cada produto.
+4. Baixe o CSV com os preços sugeridos.
 
-## 📂 Como usar
+## Como funciona
 
-1. Prepare seu arquivo CSV com os seguintes campos:
+O modelo é um Random Forest (Scikit-learn) treinado com os dados de `dados_exemplo.csv`. Ele aprende a relação entre:
 
-  produto, categoria, preco_custo, vendas_30d, concorrente_preco_medio, data
+- Preço de custo
+- Preço médio dos concorrentes
+- Categoria do produto
 
-  
-2. Faça upload do seu arquivo no app.
-3. Veja os preços sugeridos com base nos seus dados.
-4. Baixe o novo CSV com os preços otimizados!
+e o preço praticado. A categoria é tratada com One-Hot Encoding, então o app aceita categorias novas sem quebrar.
 
----
+O chat usa a Groq (modelo llama-3.3-70b-versatile) com um agente do LangChain que consulta a tabela.
 
-## 🛠️ Tecnologias usadas
+## Tecnologias
 
 - Python
 - Streamlit
-- XGBoost
 - Pandas
 - Scikit-learn
+- LangChain + Groq
 
----
-
-## 🤖 Como funciona?
-
-O app usa um modelo de Machine Learning (XGBoost) treinado para prever o **preço ideal de venda** com base em:
-
-- Preço de custo
-- Quantidade vendida nos últimos 30 dias
-- Preço médio dos concorrentes
-- Categoria do produto
-- Época do ano (extraída da data)
-
----
-
-## 👩‍💻 Rodar localmente (opcional)
+## Rodar localmente
 
 ```bash
-git clone https://github.com/seu-usuario/otimizador-de-precos-ia.git
+git clone https://github.com/thalissakezia/otimizador-de-precos-ia.git
 cd otimizador-de-precos-ia
 pip install -r requirements.txt
 streamlit run app.py
+```
+
+Para ativar o chat, crie `.streamlit/secrets.toml` com:
+
+```toml
+GROQ_API_KEY = "sua_chave_da_groq"
+```
+
+## Autora
+
+Thalissa Silva - [LinkedIn](https://linkedin.com/in/thalissakezia)
