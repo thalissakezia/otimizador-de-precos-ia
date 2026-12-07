@@ -1,8 +1,20 @@
-# Otimizador de preços para pequenos negócios
+# Preço Certo: calculadora de preço e margem para pequenos vendedores
 
-Envie a planilha de produtos e receba, para cada item, um preço de venda sugerido e a margem resultante, com base no custo, no preço médio da concorrência e na categoria. O resultado sai em CSV, pronto para conferir no Excel.
+![Preço Certo: quanto cobrar para sobrar dinheiro](docs/capa.png)
 
-**[Usar o app](https://otimizador-de-precos-ia-mjbrbzuepq8vjho3pjrfzc.streamlit.app/)**
+**[▶ Abrir a calculadora](https://thalissakezia.github.io/otimizador-de-precos-ia/)**: grátis, sem cadastro, funciona no celular.
+
+Informe o custo do produto, a embalagem, o imposto e a margem que você quer. A calculadora mostra o menor preço que entrega esse lucro na Shopee, no Mercado Livre (Clássico e Premium) e na venda direta, com o recibo de para onde vai cada real. Também simula o lucro de um preço que você já pratica.
+
+- Taxas da Shopee e do Mercado Livre por faixa de preço, conferidas em dezembro de 2026 e editáveis.
+- Tudo é calculado no navegador: nada do que a pessoa digita sai do aparelho.
+- Testes automáticos do cálculo em `tests/calculadora.test.js` (`node --test tests/calculadora.test.js`).
+
+## Versão com planilha e modelo de aprendizado de máquina
+
+A primeira versão do projeto continua no repositório (`app.py`): envie a planilha de produtos e receba, para cada item, um preço sugerido e a margem resultante, com base no custo, no preço médio da concorrência e na categoria. O resultado sai em CSV, pronto para conferir no Excel.
+
+**[Usar o app com planilha](https://otimizador-de-precos-ia-mjbrbzuepq8vjho3pjrfzc.streamlit.app/)** (hospedagem gratuita: se estiver parado, clique em "Yes, get this app back up!" e espere cerca de 30 segundos).
 
 ## Problema
 
@@ -31,13 +43,15 @@ O modelo é treinado com os 100 registros de `dados_exemplo.csv`, que são dados
 ## Testes
 
 ```bash
+node --test tests/calculadora.test.js        # calculadora
 pip install -r requirements.txt pytest
-python -m pytest tests
+python -m pytest tests                        # app com planilha
 ```
 
 ## Tecnologias
 
-Python · pandas · scikit-learn · Streamlit · LangChain + Groq
+Calculadora: HTML, CSS e JavaScript, publicada pelo GitHub Pages (pasta `docs/`).
+App com planilha: Python · pandas · scikit-learn · Streamlit · LangChain + Groq
 
 ## Rodar no computador
 

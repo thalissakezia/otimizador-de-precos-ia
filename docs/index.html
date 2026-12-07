@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preço Certo · calculadora de preço e margem para Shopee, Mercado Livre e venda direta</title>
+<meta name="description" content="Descubra o preço de venda que paga custo, taxas do marketplace e imposto e ainda deixa o lucro que você quer. Grátis, sem cadastro.">
+<meta property="og:title" content="Preço Certo · quanto cobrar em cada canal">
+<meta property="og:description" content="Calculadora de preço e margem com as taxas da Shopee e do Mercado Livre.">
+<meta property="og:image" content="https://thalissakezia.github.io/otimizador-de-precos-ia/capa.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6a2 2 0 0 1 2-2h10l12 12-12 12L4 16z' fill='%23ffd23f' stroke='%231d1b4b' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='10' cy='10' r='2.5' fill='%231d1b4b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="./" aria-label="Preço Certo, início">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h10l12 12-12 12L4 16z" fill="#ffd23f" stroke="#1d1b4b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.5" fill="#1d1b4b"/></svg>
+    Preço Certo
+  </a>
+  <span class="selo-topo">Taxas conferidas em dez/2026</span>
+</header>
+
+<main>
+  <section class="abertura">
+    <h1>Quanto cobrar para <span class="marca-texto">sobrar dinheiro</span> de verdade?</h1>
+    <p>Informe o custo do produto e a margem que você quer. A calculadora soma taxas da Shopee, do Mercado Livre e imposto, e mostra o menor preço que entrega esse lucro em cada canal.</p>
+  </section>
+
+  <div class="mesa">
+    <form class="painel entradas" id="form" autocomplete="off" onsubmit="return false">
+      <h2><span class="passo">1</span> Seus custos por unidade</h2>
+      <label>Custo do produto <span class="campo"><i>R$</i><input id="custo" type="text" inputmode="decimal" value="35,00" aria-describedby="d-custo"></span></label>
+      <small id="d-custo">Quanto você paga pelo produto ou para produzir uma unidade.</small>
+      <div class="par">
+        <label>Embalagem <span class="campo"><i>R$</i><input id="embalagem" type="text" inputmode="decimal" value="2,50"></span></label>
+        <label>Frete que você paga <span class="campo"><i>R$</i><input id="frete" type="text" inputmode="decimal" value="0,00"></span></label>
+      </div>
+      <label>Outros custos <span class="campo"><i>R$</i><input id="outros" type="text" inputmode="decimal" value="1,00" aria-describedby="d-outros"></span></label>
+      <small id="d-outros">Etiqueta, brinde, parte do aluguel ou da internet dividida pelas unidades do mês.</small>
+
+      <h2><span class="passo">2</span> Imposto</h2>
+      <div class="opcoes" role="radiogroup" aria-label="Regime de imposto">
+        <button type="button" role="radio" data-imposto="0" aria-checked="true">MEI<small>DAS fixo no mês</small></button>
+        <button type="button" role="radio" data-imposto="4">Simples<small>4% (1ª faixa)</small></button>
+        <button type="button" role="radio" data-imposto="outro">Outro<small>digite o %</small></button>
+      </div>
+      <label class="oculto" id="l-imposto">Imposto sobre a venda <span class="campo"><input id="imposto" type="text" inputmode="decimal" value="0"><i>%</i></span></label>
+
+      <h2><span class="passo">3</span> Lucro que você quer</h2>
+      <div class="margem">
+        <input id="margem" type="range" min="0" max="50" step="1" value="20" aria-label="Margem de lucro desejada">
+        <output id="margem-out" for="margem">20%</output>
+      </div>
+      <small>Lucro limpo sobre o preço de venda, depois de pagar tudo.</small>
+
+      <details class="ajustes">
+        <summary>Ajustar taxas</summary>
+        <label>Comissão Mercado Livre Clássico <span class="campo"><input id="c-mlClassico" type="text" inputmode="decimal" value="12"><i>%</i></span></label>
+        <label>Comissão Mercado Livre Premium <span class="campo"><input id="c-mlPremium" type="text" inputmode="decimal" value="17"><i>%</i></span></label>
+        <label class="check"><input id="mlFixo" type="checkbox"> Envio Mercado Livre por Flex ou por conta própria <small>(paga custo fixo abaixo de R$ 79)</small></label>
+        <label>Taxa do cartão ou Pix na venda direta <span class="campo"><input id="c-direto" type="text" inputmode="decimal" value="3"><i>%</i></span></label>
+      </details>
+    </form>
+
+    <section class="painel resultado" aria-live="polite">
+      <h2 class="sr">Preço sugerido por canal</h2>
+      <div class="lista" id="lista"></div>
+      <div class="recibo" id="recibo"></div>
+    </section>
+  </div>
+
+  <section class="simular painel">
+    <div>
+      <h2>Já tem um preço? Veja quanto sobra</h2>
+      <p>Digite o preço que você cobra hoje para ver o lucro em cada canal, com os custos acima.</p>
+    </div>
+    <label class="campo grande"><i>R$</i><input id="preco-atual" type="text" inputmode="decimal" value="79,90" aria-label="Preço atual de venda"></label>
+    <div class="sim-lista" id="sim"></div>
+  </section>
+
+  <section class="fontes">
+    <h2>De onde vêm as taxas</h2>
+    <ul>
+      <li><b>Shopee</b> (desde 01/10/2026): até R$ 79,99, 20% + R$ 4,50; de R$ 80 a R$ 99,99, 14% + R$ 16; de R$ 100 a R$ 199,99, 14% + R$ 20; a partir de R$ 200, 14% + R$ 26. Abaixo de R$ 9 a tarifa é metade do preço. Vendedor CPF com mais de 450 pedidos em 90 dias paga R$ 3 a mais por item.</li>
+      <li><b>Mercado Livre</b>: Clássico de 10,5% a 14% e Premium de 13,5% a 19%, conforme a categoria. Abaixo de R$ 79, custo fixo de R$ 6,25 a R$ 7,75 só no envio Flex ou por conta própria (Coleta, Agência e Full não pagam desde 02/03/2026). Em anúncios a partir de R$ 79 o frete grátis é obrigatório e parte dele é cobrada do vendedor: some esse valor no campo Frete.</li>
+      <li>As plataformas mudam as regras com frequência. Confira sempre na sua central do vendedor e ajuste os campos acima. O cálculo roda no seu navegador: nada do que você digita é enviado.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="rodape">
+  <span>Preço Certo · feito por <a href="https://github.com/thalissakezia">Thalissa Kezia</a></span>
+  <a href="https://github.com/thalissakezia/otimizador-de-precos-ia">Código no GitHub</a>
+</footer>
+
+<script src="calc.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>
