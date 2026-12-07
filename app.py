@@ -3,6 +3,13 @@ import os
 import pandas as pd
 import streamlit as st
 
+from analise_segura import (
+    LIMITE_PERGUNTA,
+    LIMITE_PERGUNTAS_POR_SESSAO,
+    perguntar,
+    resumir_dataframe,
+    validar_pergunta,
+)
 from modelo import FEATURES, treinar_modelo
 
 MODELO_IA = "openai/gpt-oss-120b"
@@ -91,20 +98,32 @@ def main():
         st.info("Configure GROQ_API_KEY nos secrets para ativar o chat.")
         return
 
-    pergunta = st.text_input("Pergunte algo sobre seus dados:")
+    st.caption(
+        "A IA recebe só um resumo calculado dos dados (totais, médias, categorias) "
+        "e não executa código no servidor."
+    )
+    feitas = st.session_state.get("perguntas_feitas", 0)
+    if feitas >= LIMITE_PERGUNTAS_POR_SESSAO:
+        st.warning("Limite de perguntas desta sessão atingido. Recarregue a página para continuar.")
+        return
+
+    pergunta = st.text_input("Pergunte algo sobre seus dados:", max_chars=LIMITE_PERGUNTA)
     if pergunta:
-        from langchain_experimental.agents import create_pandas_dataframe_agent
+        erro = validar_pergunta(pergunta)
+        if erro:
+            st.warning(erro)
+            return
+
         from langchain_groq import ChatGroq
 
         try:
             llm = ChatGroq(model=MODELO_IA, api_key=chave, temperature=0)
-            agente = create_pandas_dataframe_agent(llm, dados, allow_dangerous_code=True)
             with st.spinner("Consultando a IA..."):
-                resposta = agente.invoke({"input": pergunta})
-            st.info(resposta["output"])
+                resposta = perguntar(llm, pergunta, [resumir_dataframe(dados, "seus dados")])
+            st.session_state["perguntas_feitas"] = feitas + 1
+            st.info(resposta or "A IA não encontrou resposta nesses dados.")
         except Exception as e:
             st.error(f"Erro no chat: {e}")
-
 
 if __name__ == "__main__":
     main()

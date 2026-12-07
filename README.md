@@ -25,7 +25,7 @@ O modelo é um Random Forest (Scikit-learn) treinado com os dados de `dados_exem
 
 e o preço praticado. A categoria é tratada com One-Hot Encoding, então o app aceita categorias novas sem quebrar.
 
-O chat usa a Groq (modelo openai/gpt-oss-120b) com um agente do LangChain que consulta a tabela.
+O chat usa a Groq (modelo openai/gpt-oss-120b). A IA recebe só um resumo calculado dos dados (totais, médias e categorias, em `analise_segura.py`) e responde em texto: nenhum código gerado pela IA é executado no servidor. Cada sessão pode fazer até 20 perguntas de até 500 caracteres.
 
 ## Tecnologias
 
@@ -53,3 +53,10 @@ GROQ_API_KEY = "sua_chave_da_groq"
 ## Autora
 
 Thalissa Silva - [LinkedIn](https://linkedin.com/in/thalissakezia)
+
+## Testes
+
+```bash
+pip install -r requirements.txt pytest
+python -m pytest tests
+```
