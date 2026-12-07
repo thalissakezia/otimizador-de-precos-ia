@@ -12,7 +12,7 @@ import pandas as pd
 LIMITE_PERGUNTA = 500  # caracteres
 LIMITE_PERGUNTAS_POR_SESSAO = 20
 LIMITE_CONTEXTO = 12_000  # caracteres enviados à IA por arquivo
-MAX_CATEGORIAS = 60  # colunas com mais valores distintos não são agrupadas
+MAX_CATEGORIAS = 500  # colunas com mais valores distintos não são agrupadas
 TOP_GRUPOS = 10
 
 INSTRUCOES = (
@@ -41,7 +41,7 @@ def resumir_dataframe(df: pd.DataFrame, nome: str = "arquivo") -> str:
 
     categoricas = [
         c for c in df.columns
-        if c not in numericas.columns and 1 < df[c].nunique(dropna=True) <= MAX_CATEGORIAS
+        if c not in numericas.columns and 1 < df[c].nunique(dropna=True) <= min(MAX_CATEGORIAS, len(df) - 1)
     ]
     for cat in categoricas:
         contagem = df[cat].value_counts().head(TOP_GRUPOS)
