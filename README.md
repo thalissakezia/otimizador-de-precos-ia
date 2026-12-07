@@ -1,41 +1,38 @@
-# Otimizador de Preços com IA para Pequenos Negócios
+# Otimizador de preços para pequenos negócios
 
-App online que sugere o preço de venda de produtos com base no custo, no preço da concorrência e na categoria, usando machine learning. Também tem um chat com IA para tirar dúvidas sobre os dados enviados.
+Envie a planilha de produtos e receba, para cada item, um preço de venda sugerido e a margem resultante, com base no custo, no preço médio da concorrência e na categoria. O resultado sai em CSV, pronto para conferir no Excel.
 
-App online: https://otimizador-de-precos-ia-mjbrbzuepq8vjho3pjrfzc.streamlit.app/
+**[Usar o app](https://otimizador-de-precos-ia-mjbrbzuepq8vjho3pjrfzc.streamlit.app/)**
+
+## Problema
+
+Pequenos comércios costumam definir preço "no olho" e descobrem a margem real só no fim do mês. Ter custo, concorrência e margem lado a lado, por produto, evita vender abaixo do que se precisa.
 
 ## Como usar
 
-1. Prepare um arquivo CSV com as colunas:
+1. Monte um CSV com as colunas `produto, categoria, preco_custo, vendas_30d, concorrente_preco_medio, data`. O app tem um botão para baixar um exemplo nesse formato.
+2. Envie o arquivo.
+3. Confira o preço sugerido e a margem de cada produto.
+4. Baixe o CSV com os resultados.
 
-   `produto, categoria, preco_custo, vendas_30d, concorrente_preco_medio, data`
+O app também tem um chat com IA para tirar dúvidas sobre os dados enviados.
 
-   O app tem um botão para baixar um CSV de exemplo nesse formato.
-2. Faça upload do arquivo no app.
-3. Veja o preço sugerido e a margem de cada produto.
-4. Baixe o CSV com os preços sugeridos.
+## O que este projeto mostra
 
-## Como funciona
+- **Validação da entrada:** o app procura as colunas necessárias, mesmo com nomes parecidos, e avisa quais faltam antes de calcular.
+- **Indicador de negócio:** margem sugerida (%) calculada para cada produto.
+- **Modelo de regressão** (Random Forest, scikit-learn) com tratamento de categoria que aceita categorias novas sem quebrar.
+- **Entrega utilizável:** resultado em CSV para quem trabalha no Excel.
 
-O modelo é um Random Forest (Scikit-learn) treinado com os dados de `dados_exemplo.csv`. Ele aprende a relação entre:
+## Limitação conhecida
 
-- Preço de custo
-- Preço médio dos concorrentes
-- Categoria do produto
-
-e o preço praticado. A categoria é tratada com One-Hot Encoding, então o app aceita categorias novas sem quebrar.
-
-O chat usa a Groq (modelo openai/gpt-oss-120b) com um agente do LangChain que consulta a tabela.
+O modelo é treinado com os 100 registros de `dados_exemplo.csv`, que são dados de demonstração. Por isso o preço sugerido serve como exercício e referência, não como recomendação real. Para uso de verdade, ele precisa ser treinado com o histórico de vendas da própria loja.
 
 ## Tecnologias
 
-- Python
-- Streamlit
-- Pandas
-- Scikit-learn
-- LangChain + Groq
+Python · pandas · scikit-learn · Streamlit · LangChain + Groq
 
-## Rodar localmente
+## Rodar no computador
 
 ```bash
 git clone https://github.com/thalissakezia/otimizador-de-precos-ia.git
@@ -52,4 +49,4 @@ GROQ_API_KEY = "sua_chave_da_groq"
 
 ## Autora
 
-Thalissa Silva - [LinkedIn](https://linkedin.com/in/thalissakezia)
+Thalissa Silva · [LinkedIn](https://linkedin.com/in/thalissakezia)
